@@ -1,0 +1,30 @@
+services:
+  bluetooth:
+    build: .
+    image: bluetooth-speaker
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    privileged: true
+    security_opt:
+      - label=disable
+      - seccomp=unconfined
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+      - SYS_NICE
+    ulimits:
+      rtprio: 99
+      memlock: -1
+    environment:
+      - XDG_RUNTIME_DIR=/run/user/1000
+      - PIPEWIRE_RUNTIME_DIR=/run/user/1000
+      - DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+      - DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+    volumes:
+      - /var/lib/bluetooth:/var/lib/bluetooth
+      - /etc/bluetooth/trusted-devices:/etc/bluetooth/trusted-devices:ro
+    devices:
+      - /dev/bus/usb
+      - /dev/snd
